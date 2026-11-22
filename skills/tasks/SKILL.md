@@ -1,6 +1,6 @@
 ---
 name: tasks
-description: Keep long AI work aimed at its goal. Use it at the start of anything substantial (more than a few steps, or likely to involve debugging or research), when you resume work after a restart or a new session, and when a side problem starts to take over the conversation. It covers stating an objective, keeping a short working state instead of relying on the history, branching a problem into a side task and bringing its result back, recording findings a person can check, writing a status report from the task's record and keeping it with the task, relying on and proposing the organisation's knowledge, running its playbooks, and leaving decisions to a person. It works with the Deliverd MCP server, its SDKs or CLI, or in plain conversation when none is set up.
+description: Keep long AI work aimed at its goal. Use it at the start of anything substantial (more than a few steps, or likely to involve debugging or research), when you resume work after a restart or a new session, and when a side problem starts to take over the conversation. It covers stating an objective, keeping a short working state instead of relying on the history, branching a problem into a side task and bringing its result back, recording findings a person can check, writing a status report from the task's record and keeping it with the task, relying on, proposing and flagging the organisation's knowledge, running its playbooks, and leaving decisions to a person. It works with the Deliverd MCP server, its SDKs or CLI, or in plain conversation when none is set up.
 license: MIT
 ---
 
@@ -168,6 +168,14 @@ call `propose_knowledge` with one entry per thing. A person confirms it before
 anyone relies on it. Never put a secret, token or password in one: describe
 where it is kept instead.
 
+When a confirmed entry did not hold (it was wrong, out of date, left out what
+you needed, or another source says otherwise), do not work around it in
+silence and do not rewrite it yourself. Call `flag_knowledge` with its
+`entryId`, a `reason` and a `note` saying what you saw and where. When nothing
+answered what you needed, flag it with `reason` `missing` and no entry. The
+entry stays as it is until a person decides; a curator (the curator skill)
+proposes the fix.
+
 If the job is one the organisation has written down, call `list_playbooks`
 and run it with `start_playbook` rather than inventing your own steps. Each
 step's context names its rule: call `check_gate`, `request_approval` or
@@ -206,6 +214,7 @@ conversation:
 | Publish the report for it | `publish_report` | `deliverd.reports.publish()` | `deliverd.reports.publish()` | `deliverd publish --task` |
 | Search the knowledge | `search_knowledge` | `deliverd.knowledge.search()` | `deliverd.knowledge.search()` | `deliverd knowledge search` |
 | Propose knowledge | `propose_knowledge` | `deliverd.knowledge.propose()` | `deliverd.knowledge.propose()` | `deliverd knowledge import` |
+| Flag knowledge that did not hold | `flag_knowledge` | `deliverd.knowledge.flag()` | `deliverd.knowledge.flag()` | `deliverd knowledge flag` |
 | Run a playbook | `start_playbook` | `deliverd.playbooks.start()` | `deliverd.playbooks.start()` | `deliverd playbooks start` |
 
 The whole tree is `get_task_graph`. Connect the MCP server with
