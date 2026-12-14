@@ -38,6 +38,7 @@ sentence in a review.
 | A CI or deploy pipeline | The Deliverd Approval GitHub Action before the step | 5 |
 | Amazon Bedrock AgentCore Gateway | The Deliverd interceptor on the gateway | 6 |
 | A workflow tool (n8n, Zapier, Make, Power Automate, Step Functions, Workspace Studio) | The Deliverd step or connector for that tool, from https://deliverd.dev/connect | |
+| An agent you are building with Google's Agent Development Kit (ADK) or Genkit | The framework's own pause, answered by Deliverd | 7 |
 
 Use more than one when the action can be reached more than one way. The
 check closest to the action is the one that matters most.
@@ -156,7 +157,63 @@ with `LogOnly` set to `"true"`, which records each decision and lets every
 call through: use that to try a policy before enforcing it, and say so
 whenever it is on.
 
-## 7. Be honest about the gaps
+## 7. Agents built with Google ADK or Genkit
+
+When you scaffold an agent with ADK (by hand, or with Google's agents-cli or
+agent starter pack) or with Genkit, put the ask in the framework's own pause
+point, so every run of the agent goes through it wherever it is deployed.
+
+ADK (Python), a before-tool callback on the agent:
+
+```python
+from google.adk.agents import LlmAgent
+from deliverd import Deliverd
+from deliverd.adapters.adk import deliverd_before_tool_callback
+
+agent = LlmAgent(
+    model="gemini-2.5-flash",
+    name="billing",
+    tools=[issue_refund, lookup_order],
+    before_tool_callback=deliverd_before_tool_callback(
+        Deliverd(), approvers=["finance"], when=lambda tool, args: tool == "issue_refund"
+    ),
+)
+```
+
+An agent on Vertex AI Agent Engine whose tools use
+`FunctionTool(fn, require_confirmation=True)` can instead be run with
+`run_with_deliverd_confirmations` from the same module, which answers each
+confirmation with the person's decision.
+
+Genkit (TypeScript): the tool calls `interrupt()` until it is resumed as
+approved, and Deliverd answers the interrupt:
+
+```ts
+import { Deliverd } from "@deliverd/sdk";
+import { generateWithDeliverdInterrupts } from "@deliverd/sdk/adapters";
+
+const issueRefund = ai.defineTool(
+  { name: "issue_refund", description: "Refund an order", inputSchema: RefundInput },
+  async (input, { interrupt, resumed }) => {
+    if (!resumed?.toolApproved) interrupt({ reason: "needs finance" });
+    return refund(input);
+  }
+);
+
+const response = await generateWithDeliverdInterrupts(
+  (resume, messages) => ai.generate({ tools: [issueRefund], messages, resume }),
+  ai.generate({ prompt: "Refund order 1042", tools: [issueRefund] }),
+  { deliverd: new Deliverd(), approvers: ["finance"], when: (tool) => tool === "issue_refund" }
+);
+```
+
+In both, an approved call runs (with the approver's corrected values, where
+they made any), and a declined one does not: the model reads the person's
+reason instead of a result. The callback or the interrupt is only as strong
+as the agent's code: if the agent also holds the credential the tool uses,
+put a gate where the action happens too (section 4).
+
+## 8. Be honest about the gaps
 
 - A check sees only the calls that pass through it. Code the agent writes
   that a person runs later, a credential left in the agent's environment, a
@@ -177,6 +234,8 @@ whenever it is on.
 | Gate in code | `deliverd.gate()` (TypeScript), `deliverd.gate()` (Python), `check_gate` (MCP) |
 | Verify the token where it acts | `deliverd.decisionTokens.verify()`, `deliverd.decision_tokens.verify()` |
 | CI | `deliverd-dev/approve-action@v1` |
+| Google ADK | `deliverd.adapters.adk` (`deliverd_before_tool_callback`, `run_with_deliverd_confirmations`) |
+| Genkit | `@deliverd/sdk/adapters` (`generateWithDeliverdInterrupts`, `resolveGenkitInterrupts`) |
 | AgentCore Gateway | https://github.com/deliverd-dev/aws-agentcore |
 | Workflow tools | https://deliverd.dev/connect |
 | Rules for the actions | Agents → Rules → Publishing & request rules, or the policy skill |
