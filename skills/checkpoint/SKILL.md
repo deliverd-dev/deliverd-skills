@@ -58,7 +58,7 @@ server, and an agent key with `gates:write` and `gates:execute` as its
 bearer token. It is never given the server's own credential.
 
 Each checked `tools/call` becomes a gate on `mcp_gateway.tool_call`, with the
-tool and its arguments as input, so rules under **Agents → Rules →
+tool and its arguments as input, so rules under **Governance → Rules →
 Publishing & request rules** can tell one tool from another. An allowed call
 goes through carrying the decision token; one that needs a person comes back
 as a tool error with the approval link, and the same call made again after
@@ -238,4 +238,4 @@ put a gate where the action happens too (section 4).
 | Genkit | `@deliverd/sdk/adapters` (`generateWithDeliverdInterrupts`, `resolveGenkitInterrupts`) |
 | AgentCore Gateway | https://github.com/deliverd-dev/aws-agentcore |
 | Workflow tools | https://deliverd.dev/connect |
-| Rules for the actions | Agents → Rules → Publishing & request rules, or the policy skill |
+| Rules for the actions | Governance → Rules → Publishing & request rules, or the policy skill |

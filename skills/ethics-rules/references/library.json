@@ -1,5 +1,5 @@
 {
-  "about": "Ethics rules to adapt, grouped by the kind of work they watch. Each one is in the shape Agents → Rules → Ethics takes, and each carries requests it should catch and requests it should leave alone. None is right as it stands for every organisation: change the keywords to the words your own agents and people use, and test them the same way before switching a rule on.",
+  "about": "Ethics rules to adapt, grouped by the kind of work they watch. Each one is in the shape Governance → Rules → Ethics takes, and each carries requests it should catch and requests it should leave alone. None is right as it stands for every organisation: change the keywords to the words your own agents and people use, and test them the same way before switching a rule on.",
   "areas": [
     {
       "id": "people",

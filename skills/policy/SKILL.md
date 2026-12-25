@@ -193,7 +193,7 @@ jobs:
 
 `--git` marks each version **Managed in Git**, with the repository, commit
 and file it came from, so the app warns anyone editing that policy in the
-Policy builder (Agents → Rules → Policy builder) that the next merge replaces
+Policy builder (Governance → Rules → Policy builder) that the next merge replaces
 it. `--skip-unchanged` stores nothing for a policy that did not change.
 Suggest the person protect `main` so policy changes need a review: the
 review is the approval.

@@ -11,7 +11,7 @@ agent helping them. The `ethics` skill is for the agent that meets those rules
 while it works; this one is for writing rules that catch the right requests
 and stay switched on.
 
-In Deliverd the rules live in **Agents → Rules → Ethics**. A person adds them
+In Deliverd the rules live in **Governance → Rules → Ethics**. A person adds them
 there and switches each one on; there is no API for them. So your work ends at
 a draft the person can enter, and a plan for turning it on.
 
